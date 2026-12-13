@@ -6,6 +6,26 @@ FairGig AI is a full-stack, research-backed multi-agent task allocation system d
 
 ---
 
+## Compare the allocation policies
+
+For the same task and eligible workers, compare the nearest worker, the highest predicted success probability and the workload-aware score. The [allocation service](backend/app/services/allocation_service.py) applies eligibility constraints before ranking.
+
+```mermaid
+flowchart TD
+    A[Task and worker pool] --> B[Eligibility checks]
+    B --> C[Travel and deadline features]
+    B --> D[Success model]
+    B --> E[Recent exposure and workload]
+    C --> F[Policy comparison]
+    D --> F
+    E --> F
+    F --> G[Allocation and distribution metrics]
+```
+
+The [scoring implementation](backend/app/services/fairness_service.py) weights success by 0.70 and efficiency by 0.30, then adds λ times opportunity credit and subtracts λ times workload pressure. Changing λ tests how sensitive the ranking is to recent workload. At λ = 0, travel efficiency still matters.
+
+**Reading the results.** With only 2.27% positive pairs, inspect PR-AUC alongside ROC-AUC. The reported PR-AUC of 0.2431 is about 10.7 times the prevalence baseline. Those metrics describe prediction quality. To evaluate distribution separately, compare Jain’s index and Gini across worker assignment counts, including workers who received zero assignments. Neither index alone establishes equitable outcomes.
+
 ## 🌟 Key Highlights
 
 - **Multi-Agent Orchestration Pipeline:**
